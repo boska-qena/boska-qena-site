@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBF4E8">
+<title>بوسكا — شاشة الكاشير</title>
+<link rel="icon" href="brand/boska-logo.jpg">
+<style>
+:root{
+  --canvas:#FBF4E8;--canvas2:#F6EBD8;--card:#FFFDF8;--line:#E6D8C3;
+  --ink:#0E3A4A;--dim:#6B7F88;--acc:#1D6F9C;--acc-d:#15577B;--gold:#C9A227;
+  --ok:#2E7D5B;--warn:#B4761A;--bad:#A6412F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:1px;color:var(--ink)}
+.brand small{display:block;font-weight:600;color:var(--dim);font-size:12px;letter-spacing:0}
+.rule{height:3px;width:46px;background:var(--gold);border-radius:3px;margin-top:6px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 16px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;transition:.15s}
+button:hover{background:var(--acc-d)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{background:var(--canvas2)}
+button:disabled{opacity:.45;cursor:default}
+input{width:100%;font:inherit;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus{outline:2px solid #1D6F9C33;border-color:var(--acc)}
+label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hide{display:none!important}
+.msg{font-size:13px;color:var(--bad);min-height:18px;margin-top:8px}
+.demo{background:#FDF3D6;border:1px solid #EBD79A;color:#7A5B0B;border-radius:14px;padding:11px 14px;font-size:13px;margin-bottom:14px;line-height:1.55}
+.demo b{display:block;margin-bottom:2px}
+.stats{display:flex;gap:8px;margin:12px 0 4px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:12px;color:var(--dim)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}
+.tabs button{white-space:nowrap;background:transparent;color:var(--dim);border:1px solid var(--line);padding:8px 13px;font-size:13px;font-weight:600;border-radius:999px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px;position:relative;overflow:hidden}
+.order.new{border-color:#9EC5DA;box-shadow:0 2px 0 #1D6F9C22}
+.order .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.oid{font-weight:800;font-size:13px;letter-spacing:.4px;color:var(--dim)}
+.pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid}
+.pill.t{background:var(--canvas2);color:var(--ink);border-color:var(--line)}
+.pill.s{background:#EAF3F8;color:var(--acc-d);border-color:#CFE3EE}
+.pill.s.ready{background:#EAF5EF;color:var(--ok);border-color:#CBE6D8}
+.pill.s.done{background:#F0F0EE;color:var(--dim);border-color:var(--line)}
+.pill.s.cancel{background:#FBEDEA;color:var(--bad);border-color:#F0D3CD}
+.who{font-weight:700}
+.meta{font-size:13px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.meta a{color:var(--acc);text-decoration:none;font-weight:600}
+.items{background:var(--canvas);border-radius:12px;padding:10px 12px;white-space:pre-line;font-size:14px;line-height:1.75;margin-bottom:9px}
+.note{font-size:13px;background:#FDF3D6;border-radius:10px;padding:8px 11px;color:#7A5B0B;margin-bottom:9px}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.total{font-weight:800;font-size:16px}
+.acts{display:flex;gap:7px;flex-wrap:wrap}
+.acts button{padding:9px 14px;font-size:13px;border-radius:11px}
+.acts .cancel{background:transparent;color:var(--bad);border:1px solid #F0D3CD}
+.acts .cancel:hover{background:#FBEDEA}
+.empty{text-align:center;color:var(--dim);padding:34px 10px;font-size:14px}
+.foot{position:fixed;inset-inline:0;bottom:0;background:#FBF4E8F2;border-top:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto;font-size:12.5px;color:var(--dim)}
+.foot button{padding:8px 13px;font-size:12.5px;border-radius:10px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-inline-end:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">BOSKA<small>شاشة الكاشير</small></div>
+      <div class="rule"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="ghost hide" id="logout">خروج</button>
+    </div>
+  </header>
+
+  <div id="demoNote" class="demo hide">
+    <b>وضع تجريبي</b>
+    الشاشة دي مش متوصلة بأي سيرفر لسه، فالأوردرات اللي تحت أمثلة بس. أول ما الباك-إند يتربط، الشاشة هتستقبل أوردرات حقيقية من الموقع.
+  </div>
+
+  <div id="login" class="card hide">
+    <h3 style="margin:0 0 2px;font-size:17px">دخول الكاشير</h3>
+    <p style="color:var(--dim);font-size:13px;margin:4px 0 0">اكتب مفتاح الكاشير اللي الأدمن بيديهولك.</p>
+    <label id="keyLabel">مفتاح الكاشير</label>
+    <input id="key" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="msg" id="loginMsg"></div>
+    <button id="loginBtn" style="width:100%;margin-top:10px">دخول</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="stats">
+      <div class="stat"><b id="cNew">0</b><span>جديد</span></div>
+      <div class="stat"><b id="cPrep">0</b><span>بيتحضّر</span></div>
+      <div class="stat"><b id="cReady">0</b><span>جاهز</span></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="msg" id="panelMsg" style="color:var(--bad)"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="foot hide" id="foot">
+  <div><span class="dot"></span><span id="footTxt">بيتحدّث كل 20 ثانية</span></div>
+  <button class="ghost" id="refresh">تحديث الآن</button>
+</div>
+
+<script>
+/* رابط Apps Script بتاع بوسكا — فاضي = وضع تجريبي. أول ما الباك-إند يتربط، حط الرابط هنا وخلاص. */
+var API = '';
+var DEMO = !API;
+var KEY = 'boska_cashier_sess';
+var sess = '';
+var orders = [];
+var filter = 'all';
+var timer = null;
+
+var STATUSES = ['جديد','بيتحضّر','جاهز','في الطريق','تم التسليم','ملغي'];
+
+var DEMO_ORDERS = [
+  { id:'BQ-1041', time:'14:12', type:'delivery', typeLabel:'توصيل', name:'محمود عبد الرحيم',
+    phone:'01001234567', address:'آخر كوبري دندرة — عمارة 7، الدور التاني',
+    link:'https://maps.google.com/?q=26.1456,32.7004',
+    items:'2 × كريب فراخ بانيه — بدون مخلل\n1 × برجر بيف تشيز\n1 × بيبسي كانز',
+    total:285, status:'جديد', note:'الجرس مش شغال، اتصل قبل ما تطلع.' },
+  { id:'BQ-1040', time:'14:03', type:'takeaway', typeLabel:'تيك أواي', name:'سارة حسن',
+    phone:'01122334455', address:'استلام من الفرع',
+    link:'', items:'1 × بيتزا مارجريتا (وسط)\n1 × سلطة سيزر\n2 × عصير مانجو',
+    total:215, status:'بيتحضّر', note:'' },
+  { id:'BQ-1039', time:'13:51', type:'dine-in', typeLabel:'في المطعم', name:'طربيزة 4',
+    phone:'', address:'في المطعم — ترابيزة 4', link:'',
+    items:'1 × مشويات مشكلة\n1 × طاجن بطاطس\n3 × مياه',
+    total:410, status:'جاهز', note:'واحد من الطلب بدون بصل.' }
+];
+
+function $(id){ return document.getElementById(id); }
+function show(id,on){ $(id).classList.toggle('hide', !on); }
+
+function api(action, payload){
+  if (!API) return Promise.reject(new Error('مش متوصل بالسيرفر'));
+  var body = JSON.stringify(Object.assign({action:action}, payload||{}));
+  return fetch(API + '?t=' + Date.now(), {
+    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, redirect:'follow'
+  }).then(function(r){ return r.text(); }).then(function(t){
+    var j;
+    try { j = JSON.parse(t); } catch(e){ throw new Error('رد غير متوقع من السيرفر'); }
+    if (j && j.error) throw new Error(j.error === 'unauthorized' ? 'الجلسة خلصت، سجّل دخول تاني' : j.error);
+    return j;
+  });
+}
+
+function boot(){
+  if (DEMO){
+    show('demoNote', true);
+    show('login', true);
+    $('loginBtn').textContent = 'دخول الوضع التجريبي';
+    show('key', false); show('keyLabel', false);
+    $('loginBtn').onclick = function(){
+      orders = DEMO_ORDERS.map(function(o){ return Object.assign({}, o); });
+      enter();
+    };
+    return;
+  }
+  sess = localStorage.getItem(KEY) || '';
+  if (sess) { enter(); } else { show('login', true); }
+  $('loginBtn').onclick = doLogin;
+}
+
+function doLogin(){
+  var k = $('key').value.trim();
+  if (!k) { $('loginMsg').textContent = 'اكتب مفتاح الكاشير'; return; }
+  $('loginBtn').disabled = true;
+  api('cashier_login', { key:k }).then(function(j){
+    sess = j.session; localStorage.setItem(KEY, sess);
+    $('key').value=''; $('loginMsg').textContent='';
+    enter();
+  }).catch(function(e){ $('loginMsg').textContent = e.message; })
+    .then(function(){ $('loginBtn').disabled = false; });
+}
+
+function enter(){
+  show('login', false); show('panel', true); show('foot', true); show('logout', true);
+  buildTabs();
+  load();
+  startTimer();
+}
+
+function startTimer(){
+  if (timer) clearInterval(timer);
+  if (DEMO) { $('footTxt').textContent = 'وضع تجريبي — مفيش تحديث تلقائي'; return; }
+  var n = 20;
+  $('footTxt').textContent = 'بيتحدّث كل 20 ثانية';
+  timer = setInterval(function(){
+    if (document.hidden) return;
+    n--;
+    if (n <= 0) { n = 20; load(true); }
+    $('footTxt').textContent = 'بيتحدّث بعد ' + n + ' ثانية';
+  }, 1000);
+}
+
+function load(quiet){
+  if (DEMO) { render(); return; }
+  if (!quiet) $('panelMsg').textContent = '';
+  api('cashier_orders', { session:sess }).then(function(j){
+    orders = j.orders || [];
+    $('panelMsg').textContent = '';
+    render();
+  }).catch(function(e){
+    $('panelMsg').textContent = e.message;
+    if (/الجلسة/.test(e.message)) logout(true);
+  });
+}
+
+function buildTabs(){
+  var box = $('tabs'); box.innerHTML='';
+  var opts = [['all','الكل']].concat(STATUSES.map(function(s){ return [s,s]; }));
+  opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.textContent = o[1];
+    b.className = (filter === o[0] ? 'on' : '');
+    b.onclick = function(){ filter = o[0]; buildTabs(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function count(st){ return orders.filter(function(o){ return o.status === st; }).length; }
+
+function render(){
+  $('cNew').textContent = count('جديد');
+  $('cPrep').textContent = count('بيتحضّر');
+  $('cReady').textContent = count('جاهز');
+
+  var box = $('list'); box.innerHTML='';
+  var shown = filter === 'all'
+    ? orders.filter(function(o){ return o.status !== 'تم التسليم' && o.status !== 'ملغي'; })
+    : orders.filter(function(o){ return o.status === filter; });
+  shown.sort(function(a,b){
+    var ia = STATUSES.indexOf(a.status), ib = STATUSES.indexOf(b.status);
+    if (ia !== ib) return ia - ib;
+    return String(a.time) < String(b.time) ? 1 : -1;
+  });
+
+  if (!shown.length){
+    box.innerHTML = '<div class="empty">مفيش أوردرات في الحالة دي دلوقتي.</div>';
+    return;
+  }
+
+  shown.forEach(function(o){
+    var d = document.createElement('div');
+    d.className = 'order' + (o.status === 'جديد' ? ' new' : '');
+
+    var top = document.createElement('div'); top.className='top';
+    var id = document.createElement('span'); id.className='oid'; id.textContent = o.id;
+    var time = document.createElement('span'); time.className='oid'; time.textContent = '· ' + (o.time||'');
+    var type = document.createElement('span'); type.className='pill t'; type.textContent = o.typeLabel || o.type || '';
+    var st = document.createElement('span'); st.className='pill s ' + (o.status==='جاهز'?'ready':(o.status==='تم التسليم'?'done':(o.status==='ملغي'?'cancel':'')));
+    st.textContent = o.status;
+    top.appendChild(id); top.appendChild(time); top.appendChild(type); top.appendChild(st);
+    d.appendChild(top);
+
+    var meta = document.createElement('div'); meta.className='meta';
+    if (o.name){ var n=document.createElement('span'); n.className='who'; n.textContent=o.name; meta.appendChild(n); }
+    if (o.phone){ var a=document.createElement('a'); a.href='tel:'+o.phone; a.textContent='📞 '+o.phone; meta.appendChild(a); }
+    if (o.address){ var ad=document.createElement('span'); ad.textContent=o.address; meta.appendChild(ad); }
+    if (o.link){ var m=document.createElement('a'); m.href=o.link; m.target='_blank'; m.rel='noopener'; m.textContent='الخريطة ↗'; meta.appendChild(m); }
+    d.appendChild(meta);
+
+    var items = document.createElement('div'); items.className='items'; items.textContent = o.items || ''; d.appendChild(items);
+    if (o.note){ var nt=document.createElement('div'); nt.className='note'; nt.textContent='ملاحظة: ' + o.note; d.appendChild(nt); }
+
+    var sum = document.createElement('div'); sum.className='sum';
+    var tot = document.createElement('div'); tot.className='total'; tot.textContent = (o.total||0) + ' ج.م';
+    var acts = document.createElement('div'); acts.className='acts';
+    nextActions(o).forEach(function(a){
+      var b = document.createElement('button');
+      b.textContent = a.label;
+      if (a.cls) b.className = a.cls;
+      b.onclick = function(){ setStatus(o, a.status, b); };
+      acts.appendChild(b);
+    });
+    sum.appendChild(tot); sum.appendChild(acts);
+    d.appendChild(sum);
+    box.appendChild(d);
+  });
+}
+
+function nextActions(o){
+  switch(o.status){
+    case 'جديد': return [{label:'ابدأ التحضير', status:'بيتحضّر'}, {label:'إلغاء', status:'ملغي', cls:'cancel'}];
+    case 'بيتحضّر': return [{label:'جاهز', status:'جاهز'}, {label:'إلغاء', status:'ملغي', cls:'cancel'}];
+    case 'جاهز':
+      if (o.type === 'delivery') return [{label:'خرج مع الدليفري', status:'في الطريق'}, {label:'تم التسليم', status:'تم التسليم'}];
+      return [{label:'تم التسليم', status:'تم التسليم'}];
+    case 'في الطريق': return [{label:'تم التسليم', status:'تم التسليم'}];
+    default: return [];
+  }
+}
+
+function setStatus(o, status, btn){
+  if (DEMO){
+    o.status = status;
+    render();
+    return;
+  }
+  btn.disabled = true;
+  api('cashier_setstatus', { session:sess, id:o.id, status:status }).then(function(){
+    o.status = status;
+    render();
+  }).catch(function(e){
+    $('panelMsg').textContent = e.message;
+    btn.disabled = false;
+  });
+}
+
+function logout(silent){
+  if (!DEMO && sess) api('owner_logout', { session:sess }).catch(function(){});
+  sess=''; localStorage.removeItem(KEY);
+  if (timer) clearInterval(timer);
+  show('panel',false); show('foot',false); show('logout',false);
+  if (!silent) { orders=[]; show('login', true); }
+  else { show('login', true); }
+}
+
+$('logout').onclick = function(){ logout(false); };
+$('refresh').onclick = function(){ load(); };
+
+boot();
+</script>
+</body>
+</html>
