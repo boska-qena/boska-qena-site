@@ -73,6 +73,16 @@ label{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
   </div>
 
   <div id="panel" class="hide">
+    <div class="card" id="keyCard">
+      <h3 style="margin:0 0 4px;font-size:16px">مفتاح الكاشير</h3>
+      <p style="color:var(--dim);font-size:13px;margin:4px 0 10px">الكاشير بيدخل من cashier.html بالمفتاح ده. ادي المفتاح للناس اللي على الكاشير بس.</p>
+      <div class="row">
+        <input id="cashierKey" readonly style="direction:ltr;text-align:center;letter-spacing:1px;font-family:ui-monospace,monospace">
+        <button class="ghost" id="copyKey" style="flex:0 0 auto">نسخ</button>
+      </div>
+      <div class="msg" id="keyMsg"></div>
+      <button class="ghost" id="rotateKey" style="margin-top:8px;width:100%">توليد مفتاح جديد (يلغي جلسات الكاشير)</button>
+    </div>
     <div class="msg" id="panelMsg"></div>
     <div id="list"></div>
   </div>
@@ -117,7 +127,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
 
 <script>
 var API = ''; // رابط Apps Script بتاع بوسكا — يتحدد لما الشيت يتربط
-var CATS = ['عروض','وجبات رئيسية','برجر وساندوتشات','بيتزا ومعجنات','مقبلات','حلويات','مشروبات ساخنة وباردة'];
+var CATS = ['عروض','ساندويتشات','بيتزا','مكرونة','أطباق رئيسية','مقبلات وسلطات','حلويات','مشروبات'];
 var KEY = 'boska_owner_sess';
 var sess = localStorage.getItem(KEY) || '';
 var items = [];
@@ -185,8 +195,32 @@ $('logout').onclick = function(){
 
 function enterPanel(){
   show('panel',true); show('bar',true); show('logout',true);
-  loadMenu();
+  loadKey(); loadMenu();
 }
+
+function loadKey(){
+  api('owner_cashierkey', {session:sess}).then(function(j){
+    $('cashierKey').value = j.key || '';
+  }).catch(function(e){ $('keyMsg').textContent = e.message; });
+}
+
+$('copyKey').onclick = function(){
+  var v = $('cashierKey').value;
+  if (!v) return;
+  var done = function(){ $('keyMsg').textContent = 'اتنسخ'; setTimeout(function(){ $('keyMsg').textContent=''; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(v).then(done).catch(done); }
+  else { $('cashierKey').select(); document.execCommand('copy'); done(); }
+};
+
+$('rotateKey').onclick = function(){
+  if (!confirm('توليد مفتاح جديد هيلغي جلسات الكاشير الحالية. متأكد؟')) return;
+  this.disabled = true;
+  api('owner_cashierkey', {session:sess, rotate:'نعم'}).then(function(j){
+    $('cashierKey').value = j.key || '';
+    $('keyMsg').textContent = 'مفتاح جديد اتولّد';
+  }).catch(function(e){ $('keyMsg').textContent = e.message; })
+    .then(function(){ $('rotateKey').disabled = false; });
+};
 
 function loadMenu(){
   $('panelMsg').style.color='var(--dim)'; $('panelMsg').textContent = 'بتحميل المنيو…';
