@@ -191,7 +191,7 @@ function enterPanel(){
 function loadMenu(){
   $('panelMsg').style.color='var(--dim)'; $('panelMsg').textContent = 'بتحميل المنيو…';
   api('owner_menu', {session:sess}).then(function(j){
-    items = j.items || [];
+    items = j.menu || j.items || [];
     $('panelMsg').style.color=''; $('panelMsg').textContent = '';
     render();
   }).catch(function(e){
@@ -296,7 +296,7 @@ $('saveBtn').onclick = function(){
   var cat = $('fCat').value === '__new' ? $('fNewCat').value.trim() : $('fCat').value;
   if (!cat) { $('modalMsg').textContent='اكتب اسم القسم'; return; }
   var item = {
-    code: editing ? editing.code : '',
+    code: editing ? (editing.id || editing.code || '') : ('i' + Date.now().toString(36)),
     name: $('fName').value.trim(),
     price: Number($('fPrice').value),
     cat: cat,
